@@ -25,10 +25,14 @@ class GameCatalogTests(unittest.TestCase):
         self.assertEqual(len(images), 1)
         self.assertTrue(images[0].get('alt'))
         links = [a.get('href') for t, a in tags if t == 'a']
-        for path in ('./cat_iso.png', './cat_viewer.html', './cat.glb', './cat.png', './cat.forma'):
+        for path in ('./cat_iso.png', './cat_before.png', './cat_viewer.html', './cat.glb', './cat.png', './cat.forma', './cat_blueprint.svg'):
             self.assertTrue((ROOT / path).is_file(), path)
         self.assertIn('./cat_viewer.html', links)
         self.assertIn('./cat.glb', links)
+        viewer_tags = Tags((ROOT / 'cat_viewer.html').read_text()).tags
+        viewer_images = [a.get('src') for t, a in viewer_tags if t == 'img']
+        self.assertIn('cat_before.png', viewer_images)
+        self.assertIn('cat_iso.png', viewer_images)
 
     def test_white_night_card_links_to_published_game(self):
         tags = Tags((ROOT / 'index.html').read_text()).tags

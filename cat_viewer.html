@@ -20,7 +20,7 @@
 </head>
 <body>
 <h1>🐱 Котик — Forma 3D</h1>
-<div class="sub">Сделано в <b>Forma</b> (pure-Rust headless 3D для ИИ-агентов, v0.4.5 WASM) за ~110 мс. 32 детали, все watertight (WT=ok, NM=0).</div>
+<div class="sub">Модель создана в <b>Forma</b> и переработана за четыре прохода: силуэт, лицо, детали и исправления. 27 деталей прошли строгую проверку по отдельности; это не единая сетка для печати.</div>
 
 <div class="grid">
   <div class="card">
@@ -34,13 +34,22 @@
 </div>
 
 <div class="card" style="margin-top:16px">
+  <h3>Сравнение до и после</h3>
+  <div class="grid">
+    <div><p>До</p><img src="cat_before.png" alt="Первая версия котика"></div>
+    <div><p>После</p><img src="cat_iso.png" alt="Переработанная версия котика"></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
   <h3>Файлы</h3>
   <div class="files">
-    • <code>cat.forma</code> — исходник на языке Forma-Pipe (32 части)<br>
-    • <code>cat.glb</code> — 3D-модель glTF (211 KB, PBR-материалы)<br>
-    • <code>cat.png</code> — превью 4 вида (219 KB)<br>
-    • <code>cat_iso.png</code> — превью ISO 1024px (509 KB)<br>
-    • <code>cat_blueprint.svg</code> — технический чертёж (230 KB)<br>
+    • <a href="cat.forma">cat.forma</a> — исходник Forma-Pipe (27 деталей)<br>
+    • <a href="cat.glb" download>cat.glb</a> — 3D-модель glTF<br>
+    • <a href="cat.png">cat.png</a> — превью с четырёх сторон<br>
+    • <a href="cat_iso.png">cat_iso.png</a> — новая версия, ISO<br>
+    • <a href="cat_before.png">cat_before.png</a> — прежняя версия, ISO<br>
+    • <a href="cat_blueprint.svg">cat_blueprint.svg</a> — технический чертёж<br>
     • <code>.agents/skills/forma/SKILL.md</code> — скилл для ИИ-агентов
   </div>
 </div>
