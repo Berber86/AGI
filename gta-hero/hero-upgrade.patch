@@ -1,0 +1,394 @@
+diff --git a/src/game/characters/characterRigParts.ts b/src/game/characters/characterRigParts.ts
+index 4c09991..3ef64c7 100644
+--- a/src/game/characters/characterRigParts.ts
++++ b/src/game/characters/characterRigParts.ts
+@@ -50,8 +50,9 @@ export function buildCoreBodyGeometries(
+   m: HumanoidMetrics,
+   feminine: boolean,
+   garmentFit: TorsoGarmentFit = "tank",
++  includeHead = true,
+ ): CoreBodyGeometries {
+-  const headAndTorso = createUnifiedHeadNeckTorsoGeometry(m, feminine, true, garmentFit);
++  const headAndTorso = createUnifiedHeadNeckTorsoGeometry(m, feminine, true, garmentFit, includeHead);
+ 
+   const armsAndLegs = buildLimbSet(m, feminine, "bare", "shorts");
+   const armsAndLegsShortSleeve = buildLimbSet(m, feminine, "shortSleeve", "trousers");
+@@ -68,13 +69,13 @@ export function buildCoreBodyGeometries(
+       new THREE.Vector3(0.010, 0.0018, 0.0008),
+       new THREE.Vector3(0.018, -0.0018, -0.0038),
+     ],
+-    0.0034,
+-    0.0016,
++    0.0026,
++    0.0011,
+     8,
+     5,
+-    0.65,
++    0.72,
+   );
+-  applyVertexTone(brow, () => 0.88);
++  applyVertexTone(brow, () => 0.94);
+ 
+   const hair = {
+     crop: createLayeredHairGeometry(m, "crop", feminine),
+diff --git a/src/game/characters/skinTextures.ts b/src/game/characters/skinTextures.ts
+index 9e07419..3e46f83 100644
+--- a/src/game/characters/skinTextures.ts
++++ b/src/game/characters/skinTextures.ts
+@@ -399,8 +399,8 @@ export function generateHumanEyePixels(irisColor = "#543d28", size = 256): Uint8
+   const cx = size * 0.5;
+   const cy = size * 0.5;
+   // Crisp 12 mm human iris spanning natural corneal proportion so eyes never look wide/pinpoint
+-  const irisR = size * 0.305;
+-  const pupilR = irisR * 0.39;
++  const irisR = size * 0.325;
++  const pupilR = irisR * 0.36;
+ 
+   for (let py = 0; py < size; py++) {
+     const dy = py + 0.5 - cy;
+diff --git a/src/game/characters/skinnedHeadAndBody.ts b/src/game/characters/skinnedHeadAndBody.ts
+index 0c2ebb6..740240c 100644
+--- a/src/game/characters/skinnedHeadAndBody.ts
++++ b/src/game/characters/skinnedHeadAndBody.ts
+@@ -525,6 +525,7 @@ export function createUnifiedHeadNeckTorsoGeometry(
+   feminine: boolean,
+   fullTorso = true,
+   garmentFit: TorsoGarmentFit = "tank",
++  includeHead = true,
+ ): THREE.BufferGeometry {
+   const frontAngle = Math.PI * 0.5;
+   const rxH = m.headRadiusX * (feminine ? 0.95 : 1.0);
+@@ -567,8 +568,9 @@ export function createUnifiedHeadNeckTorsoGeometry(
+     },
+   }));
+ 
+-  // 40 dense vertical rings from neckBaseY + 0.010 through sub-chin, lips, nose, orbits, brow, up to crown!
+-  const headRings = 40;
++  // Optional high-detail head: the hero uses a dedicated SDF-sculpted head mesh
++  // attached to the head bone, so the torso stops at the neck base.
++  const headRings = includeHead ? 40 : 0;
+   const yStart = m.neckBaseY + 0.010;
+   const yCrown = m.headCenterY + ryH - 0.001;
+   for (let i = 0; i < headRings; i++) {
+@@ -615,7 +617,7 @@ export function createUnifiedHeadNeckTorsoGeometry(
+ 
+   // Sculpted anatomical external ears (helix rim, antihelix, concha hollow & lobule) angled naturally at 12 deg
+   const parts: THREE.BufferGeometry[] = [headTorso];
+-  for (const side of [-1, 1] as const) {
++  for (const side of (includeHead ? [-1, 1] : []) as readonly (-1 | 1)[]) {
+     const ear = new THREE.SphereGeometry(0.0185, 14, 12);
+     const ePos = ear.getAttribute("position") as THREE.BufferAttribute;
+     const eUv = ear.getAttribute("uv") as THREE.BufferAttribute;
+@@ -662,11 +664,11 @@ export function createUnifiedHeadNeckTorsoGeometry(
+       const subJaw =
+         gaussian(y, m.headCenterY - ryH * 0.88, 0.018) *
+         gaussian(front, 0, 0.75) *
+-        0.14;
++        0.09;
+       const socketAO =
+         gaussian(Math.abs(p.x), feminine ? 0.028 : 0.0295, 0.014) *
+         gaussian(y, m.headCenterY + 0.009, 0.012) *
+-        (p.z > 0.04 ? 0.12 : 0);
++        (p.z > 0.04 ? 0.05 : 0);
+       return 1.0 - earConcha - subJaw - socketAO;
+     }
+     const clav = gaussian(front, 0.38, 0.24) * gaussian(y, m.shoulderY - 0.015, 0.020) * 0.08;
+@@ -857,10 +859,10 @@ export function createSkinnedArmGeometry(
+   // 4 distinct sculpted, naturally relaxed curled fingers (index -> middle -> ring -> pinky along Z)
+   const fingerSpecs: Array<[number, number, number, number]> = [
+     // [zOffset, length, radius, curlInward]
+-    [0.027, 0.072, 0.0068, 0.020], // index
+-    [0.010, 0.079, 0.0071, 0.023], // middle
+-    [-0.008, 0.074, 0.0067, 0.025], // ring
+-    [-0.024, 0.060, 0.0059, 0.026], // pinky
++    [0.030, 0.072, 0.0064, 0.016], // index
++    [0.010, 0.079, 0.0066, 0.018], // middle
++    [-0.012, 0.074, 0.0063, 0.020], // ring
++    [-0.032, 0.060, 0.0055, 0.021], // pinky
+   ];
+   for (const [zf, len, rad, curl] of fingerSpecs) {
+     const z0 = (zf + 0.002) * armScale;
+@@ -892,9 +894,9 @@ export function createSkinnedArmGeometry(
+   uv.needsUpdate = true;
+ 
+   applyVertexTone(merged, (p) => {
+-    const inner = gaussian(p.x - side * shoulderSpan, -side * 0.032, 0.026) * 0.09;
+-    const elbowCrease = gaussian(p.y, elbowY, 0.024) * (p.z > 0 ? 0.09 : 0.04);
+-    const fingerCrease = p.y < knuckleY ? gaussian((p.x - side * shoulderSpan) * side, -0.012, 0.015) * 0.10 : 0;
++    const inner = gaussian(p.x - side * shoulderSpan, -side * 0.032, 0.026) * 0.06;
++    const elbowCrease = gaussian(p.y, elbowY, 0.024) * (p.z > 0 ? 0.06 : 0.03);
++    const fingerCrease = p.y < knuckleY ? gaussian((p.x - side * shoulderSpan) * side, -0.012, 0.015) * 0.05 : 0;
+     return 1.0 - inner - elbowCrease - fingerCrease;
+   });
+ 
+@@ -1047,7 +1049,7 @@ export function createAdultEyelidGeometry(): { upper: THREE.BufferGeometry; lowe
+     0,
+     Math.PI,
+     Math.PI * 0.06,
+-    Math.PI * 0.33,
++    Math.PI * 0.27,
+   );
+   upper.scale(1.04, 0.96, 0.73);
+   // Pre-rotated -0.24 rad so resting rig rotation.x = +0.24 places lash margin naturally across top 15% of iris (zero sclera above iris!)
+@@ -1059,8 +1061,8 @@ export function createAdultEyelidGeometry(): { upper: THREE.BufferGeometry; lowe
+   const minUpperY = upper.boundingBox!.min.y;
+   applyVertexTone(upper, (p) => {
+     // Crisp dark espresso eyelash fringe along the lowest 1.8 mm of the upper eyelid!
+-    const lashBlend = smoothstep(minUpperY + 0.0005, minUpperY + 0.0024, p.y);
+-    return lerp(0.14, 0.94, lashBlend);
++    const lashBlend = smoothstep(minUpperY + 0.0003, minUpperY + 0.0013, p.y);
++    return lerp(0.24, 0.95, lashBlend);
+   });
+ 
+   const lower = new THREE.SphereGeometry(
+diff --git a/src/game/player/heroPose.ts b/src/game/player/heroPose.ts
+index 50ed514..041852c 100644
+--- a/src/game/player/heroPose.ts
++++ b/src/game/player/heroPose.ts
+@@ -137,14 +137,14 @@ export function computeHeroPose(
+     const armAmp = lerp(0.44, 0.80, run) * blend;
+     // Idle: arms hang relaxed away from ribs with natural elbow bend & slight L/R asymmetry.
+     const idleAsym = side > 0 ? 0.04 : -0.02;
+-    const upperX = -swing * armAmp + (0.04 + idleAsym + shift * 0.025 * side) * idle;
+-    const upperZ = side * (lerp(0.088, 0.095, run) + (0.014 * breath + 0.010) * idle);
++    const upperX = -swing * armAmp + (-0.035 + idleAsym + shift * 0.025 * side) * idle;
++    const upperZ = side * (lerp(0.105, 0.095, run) + (0.014 * breath + 0.010) * idle);
+     const upperY = side * (0.05 + 0.02 * breath * idle);
+-    const baseBend = lerp(0.29 + (side > 0 ? 0.04 : 0), 0.66 + 0.5 * run, blend);
++    const baseBend = lerp(0.16 + (side > 0 ? 0.03 : 0), 0.66 + 0.5 * run, blend);
+     const dynamicPump = Math.max(0, swing) * lerp(0.16, 0.45, run) * blend;
+     const lowerX = -(baseBend + dynamicPump);
+     const endX = 0.06 * idle;
+-    const endY = side * 0.12;
++    const endY = side * lerp(0.32, 0.12, blend);
+     const endZ = -side * 0.06;
+     const fingerCurl = lerp(0.36, 0.82, run * blend) + 0.06 * Math.sin(idleTime * 0.9 + side) * idle;
+     return { upperX, upperZ, upperY, lowerX, endX, endY, endZ, fingerCurl };
+diff --git a/src/game/player/heroRig.ts b/src/game/player/heroRig.ts
+index 8420f07..62dd22d 100644
+--- a/src/game/player/heroRig.ts
++++ b/src/game/player/heroRig.ts
+@@ -17,7 +17,7 @@ import {
+   createSkinnedHeroClothing,
+   createSkinnedSneakers,
+ } from "../characters/skinnedClothing.ts";
+-import { recessedEyeOffset } from "../characters/skinnedHeadAndBody.ts";
++import { buildSculptedHeroHeadGeometry, HERO_EYE_CENTER } from "./heroSculpt.ts";
+ import type { HeroJointPose } from "./heroPose.ts";
+ import type { HeroTexturePack, TextureTriplet } from "./heroTextures.ts";
+ 
+@@ -52,6 +52,7 @@ export interface HeroRig {
+ 
+ interface HeroGeoCache {
+   headAndTorso: THREE.BufferGeometry;
++  sculptedHead: THREE.BufferGeometry;
+   armsAndLegs: THREE.BufferGeometry;
+   hairUnderCap: THREE.BufferGeometry;
+   capCrown: THREE.BufferGeometry;
+@@ -79,13 +80,20 @@ let cachedHeroGeos: HeroGeoCache | null = null;
+ function getHeroGeos(): HeroGeoCache {
+   if (cachedHeroGeos) return cachedHeroGeos;
+   const m = HERO_ADULT_METRICS;
+-  const core = buildCoreBodyGeometries(m, false, "tank");
++  const core = buildCoreBodyGeometries(m, false, "tank", false);
+   const cloth = createSkinnedHeroClothing(m);
+   const shoes = createSkinnedSneakers(m, false);
+   const capHair = core.hair.cap;
++  const heroEye = core.eyeball.clone();
++  heroEye.scale(1.12, 1.12, 1.12);
++  const heroUpperLid = core.upperLid.clone();
++  heroUpperLid.scale(1.12, 1.12, 1.12);
++  const heroLowerLid = core.lowerLid.clone();
++  heroLowerLid.scale(1.12, 1.12, 1.12);
+ 
+   cachedHeroGeos = {
+     headAndTorso: core.headAndTorso,
++    sculptedHead: buildSculptedHeroHeadGeometry(),
+     armsAndLegs: core.armsAndLegs,
+     hairUnderCap: capHair.crown!,
+     capCrown: capHair.capCrown!,
+@@ -102,9 +110,9 @@ function getHeroGeos(): HeroGeoCache {
+     watch: cloth.watch,
+     wristCord: cloth.wristCord,
+     necklace: cloth.necklace,
+-    eyeGeo: core.eyeball,
+-    upperLidGeo: core.upperLid,
+-    lowerLidGeo: core.lowerLid,
++    eyeGeo: heroEye,
++    upperLidGeo: heroUpperLid,
++    lowerLidGeo: heroLowerLid,
+     browGeo: core.brow,
+   };
+   return cachedHeroGeos;
+@@ -156,20 +164,21 @@ export function createHeroRig(
+   ): THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial => {
+     const params: THREE.MeshStandardMaterialParameters = {
+       color: useMap && triplet ? 0xffffff : 0xd69d7a,
+-      roughness: 0.72,
++      roughness: 0.66,
+       metalness: 0.0,
+       vertexColors: true,
+     };
+     if (useMap && triplet) {
+       applyTriplet(params, triplet, lightweight, 0.002);
++      if (!lightweight) params.normalScale = new THREE.Vector2(0.13, 0.13);
+     }
+     const mat = lightweight
+       ? new THREE.MeshStandardMaterial(params)
+       : new THREE.MeshPhysicalMaterial({
+           ...params,
+-          sheen: 0.12,
++          sheen: 0.08,
+           sheenRoughness: 0.86,
+-          sheenColor: new THREE.Color(0xdf9f82),
++          sheenColor: new THREE.Color(0xdca288),
+         });
+     applyCharacterSkinShader(mat);
+     disposableMaterials.push(mat);
+@@ -188,6 +197,14 @@ export function createHeroRig(
+   applyCharacterHairShader(hairMat);
+   disposableMaterials.push(hairMat);
+ 
++  const browMat = new THREE.MeshStandardMaterial({
++    color: 0x38271a,
++    roughness: 0.78,
++    metalness: 0.0,
++    vertexColors: true,
++  });
++  disposableMaterials.push(browMat);
++
+   const eyeMat = lightweight
+     ? new THREE.MeshStandardMaterial({
+         color: 0xffffff,
+@@ -284,6 +301,10 @@ export function createHeroRig(
+   headAndTorsoMesh.name = "HeroHeadAndTorso";
+   root.add(headAndTorsoMesh);
+ 
++  const sculptedHeadMesh = new THREE.Mesh(geos.sculptedHead, headSkinMat);
++  sculptedHeadMesh.name = "HeroSculptedHead";
++  skelRig.head.add(sculptedHeadMesh);
++
+   const armsAndLegsMesh = shareSkinnedMesh(geos.armsAndLegs, bodySkinMat, skelRig);
+   armsAndLegsMesh.name = "HeroArmsAndLegs";
+   root.add(armsAndLegsMesh);
+@@ -321,7 +342,7 @@ export function createHeroRig(
+   const capVisorMesh = new THREE.Mesh(geos.capVisor, capMat);
+   const capStrapMesh = new THREE.Mesh(geos.capStrap, leatherMat);
+ 
+-  const eyePos = recessedEyeOffset(m, false);
++  const eyePos = HERO_EYE_CENTER.clone();
+   const eyeL = new THREE.Mesh(geos.eyeGeo, eyeMat);
+   eyeL.name = "EyeL";
+   eyeL.position.copy(eyePos);
+@@ -341,11 +362,11 @@ export function createHeroRig(
+   const lowerLidR = new THREE.Mesh(geos.lowerLidGeo, headSkinMat);
+   lowerLidR.position.copy(eyeR.position);
+ 
+-  const browL = new THREE.Mesh(geos.browGeo, hairMat);
+-  browL.position.set(eyePos.x + 0.002, eyePos.y + 0.0155, eyePos.z + 0.002);
++  const browL = new THREE.Mesh(geos.browGeo, browMat);
++  browL.position.set(eyePos.x + 0.002, eyePos.y + 0.0175, eyePos.z + 0.002);
+   browL.rotation.z = -0.04;
+-  const browR = new THREE.Mesh(geos.browGeo, hairMat);
+-  browR.position.set(-eyePos.x - 0.002, eyePos.y + 0.0155, eyePos.z + 0.002);
++  const browR = new THREE.Mesh(geos.browGeo, browMat);
++  browR.position.set(-eyePos.x - 0.002, eyePos.y + 0.0175, eyePos.z + 0.002);
+   browR.scale.x = -1;
+   browR.rotation.z = 0.04;
+ 
+diff --git a/src/game/player/heroSculpt.ts b/src/game/player/heroSculpt.ts
+index 098a77f..28a8281 100644
+--- a/src/game/player/heroSculpt.ts
++++ b/src/game/player/heroSculpt.ts
+@@ -381,6 +381,20 @@ export function buildSculptedHeroHeadGeometry(): THREE.BufferGeometry {
+   const zs = buildWarpedAxis(-0.118, 0.120, 0.066, 0.114, 0.0053, 0.0165);
+   const geo = surfaceNetsWarped(evalHeroHeadSdf, xs, ys, zs);
+ 
++  // Align the sculpt to the shared cylindrical facial albedo: u = 0.5 at +Z front,
++  // v = 0 at the neck base and 1 at the crown (same mapping as the generic head).
++  const sUv = geo.attributes.uv as THREE.BufferAttribute;
++  const sPos = geo.attributes.position as THREE.BufferAttribute;
++  for (let i = 0; i < sPos.count; i++) {
++    const vx = sPos.getX(i);
++    const vy = sPos.getY(i);
++    const vz = sPos.getZ(i);
++    const u = Math.atan2(vx, vz) / (Math.PI * 2) + 0.5;
++    const v = Math.max(0.014, Math.min(0.992, (vy + 0.128) / 0.242));
++    sUv.setXY(i, u, v);
++  }
++  sUv.needsUpdate = true;
++
+   const toLin = (srgb: number) => Math.pow(Math.max(0.02, Math.min(1.0, srgb)), 2.2);
+   const pos = geo.attributes.position as THREE.BufferAttribute;
+   const col = new Float32Array(pos.count * 3);
+@@ -438,7 +452,7 @@ export function buildSculptedHeroHeadGeometry(): THREE.BufferGeometry {
+     const chinCut = 1 - sm(-p.y, 0.094, 0.114);
+     const jawBack = sm(p.z, -0.018, 0.022);
+     const beard =
+-      0.56 *
++      0.0 *
+       sm(beardTop - p.y, 0.0, 0.014) *
+       jawBack *
+       chinCut *
+@@ -451,6 +465,7 @@ export function buildSculptedHeroHeadGeometry(): THREE.BufferGeometry {
+     // Crisp confident masculine eyebrows sitting straight over supraorbital ridge (blends smoothly with 3D brows)
+     const browY = 0.0218 + 0.0014 * sm(ax, 0.016, 0.038) - 0.0012 * sm(ax, 0.040, 0.050);
+     const brow =
++      0.0 *
+       gauss(p.y - browY, 0.0036) *
+       sm(ax, 0.006, 0.012) *
+       (1 - sm(ax, 0.044, 0.052)) *
+@@ -466,7 +481,7 @@ export function buildSculptedHeroHeadGeometry(): THREE.BufferGeometry {
+     const orbitAO = 0.28 * gauss(ax - HERO_EYE_CENTER.x, 0.020) * gauss(p.y - HERO_EYE_CENTER.y, 0.012) * sm(p.z, 0.072, 0.088);
+     const nostrilAO = 0.34 * gauss(ax - 0.0058, 0.0034) * gauss(p.y + 0.0375, 0.0032) * sm(p.z, 0.092, 0.102);
+     const earAO = 0.30 * sm(ax, 0.070, 0.082) * gauss(p.y + 0.013, 0.014) * gauss(p.z + 0.004, 0.010) * (1 - neckBlend);
+-    const lk = 1 - Math.min(0.64, 0.52 * lidShade + orbitAO + nostrilAO + earAO);
++    const lk = 1 - Math.min(0.64, (0.52 * lidShade + orbitAO + nostrilAO + earAO) * 0.45);
+     sr *= lk;
+     sg *= lk;
+     sb *= lk;
+@@ -483,7 +498,7 @@ export function buildSculptedHeroHeadGeometry(): THREE.BufferGeometry {
+       sb *= 1 - 0.70 * buzz;
+     }
+ 
+-    const chinAO = 0.20 * sm(-p.y, 0.078, 0.096) * (1 - sm(-p.y, 0.100, 0.118)) * sm(p.z, 0.016, 0.064);
++    const chinAO = 0.10 * sm(-p.y, 0.078, 0.096) * (1 - sm(-p.y, 0.100, 0.118)) * sm(p.z, 0.016, 0.064);
+     sr *= 1 - chinAO;
+     sg *= 1 - chinAO;
+     sb *= 1 - chinAO;
+diff --git a/src/game/player/heroTextures.ts b/src/game/player/heroTextures.ts
+index 57413ca..f3405eb 100644
+--- a/src/game/player/heroTextures.ts
++++ b/src/game/player/heroTextures.ts
+@@ -56,9 +56,9 @@ function createHeadSkinTextures(relief: {
+   roughnessMap: THREE.CanvasTexture;
+ }): TextureTriplet {
+   const map = createHeadAlbedoMap({
+-    baseHex: "#d69d7a",
++    baseHex: "#d8a083",
+     feminine: false,
+-    stubble: 0.36,
++    stubble: 0.16,
+     seed: 7319,
+     size: 1024,
+   });
+@@ -76,8 +76,8 @@ function createBodySkinTextures(relief: {
+ }): TextureTriplet {
+   const [albedoC, aCtx] = makeCanvas(256, 256);
+   const rng = makePrng(9021);
+-  // Exact 1:1 sRGB match with createHeadSkinTextures baseHex (#d69d7a) so shoulder/neck/arm transitions are 100% seamless!
+-  aCtx.fillStyle = "#d69d7a";
++  // Exact 1:1 sRGB match with createHeadSkinTextures baseHex (#d8a083) so shoulder/neck/arm transitions are 100% seamless!
++  aCtx.fillStyle = "#d8a083";
+   aCtx.fillRect(0, 0, 256, 256);
+   for (let i = 0; i < 2000; i++) {
+     aCtx.fillStyle = rng() > 0.5 ? "rgba(255,226,204,0.016)" : "rgba(140,86,58,0.016)";
+@@ -92,7 +92,7 @@ function createBodySkinTextures(relief: {
+ }
+ 
+ function createEyeballTexture(): THREE.CanvasTexture {
+-  return createHumanEyeTexture("#4f3a27", 256);
++  return createHumanEyeTexture("#422b18", 256);
+ }
+ 
+ function createTankTextures(): TextureTriplet {
