@@ -19,6 +19,22 @@ class Tags(HTMLParser):
 
 
 class GameCatalogTests(unittest.TestCase):
+    def test_forma_orrery_is_linked_and_self_contained(self):
+        tags = Tags((ROOT / 'index.html').read_text()).tags
+        self.assertIn('./orrery/index.html', [a.get('href') for t, a in tags if t == 'a'])
+        self.assertIn('./orrery/preview.png', [a.get('src') for t, a in tags if t == 'img'])
+        for path in ('orrery/index.html', 'orrery/model.glb', 'orrery/preview.png',
+                     'orrery/views.png', 'orrery.forma',
+                     'orrery/vendor/controls/OrbitControls.js',
+                     'orrery/vendor/loaders/GLTFLoader.js',
+                     'orrery/vendor/utils/BufferGeometryUtils.js',
+                     'games/candy-kingdom-coaster/vendor/three/three.module.js'):
+            self.assertTrue((ROOT / path).is_file(), path)
+        self.assertEqual((ROOT / 'orrery/model.glb').read_bytes()[:4], b'glTF')
+        page = (ROOT / 'orrery/index.html').read_text()
+        self.assertIn('prefers-reduced-motion', page)
+        self.assertIn('model.glb', page)
+
     def test_cat_preview_and_model_are_published(self):
         tags = Tags((ROOT / 'index.html').read_text()).tags
         images = [a for t, a in tags if t == 'img' and a.get('src') == './cat_iso.png']

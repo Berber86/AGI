@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b121c">
+  <title>Небесная механика — опыт в Forma</title>
+  <style>
+    :root { color-scheme: dark; --gold: #dfb974; --muted: #a9b6c0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #f4eee0; font-family: system-ui, sans-serif; background: radial-gradient(ellipse at 76% 22%, #1b3642 0%, #111c29 42%, #080d14 100%); }
+    a { color: inherit; }
+    .shell { width: min(1380px, 100% - 64px); margin: 0 auto; }
+    nav { min-height: 84px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff21; gap: 16px; }
+    nav a { color: #d0d7d8; font-size: 13px; text-decoration: none; }
+    nav a:hover { color: var(--gold); }
+    .brand { letter-spacing: .18em; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gold); }
+    .layout { display: grid; grid-template-columns: minmax(260px, .78fr) minmax(0, 1.3fr); gap: clamp(30px, 5vw, 90px); align-items: center; padding: clamp(36px, 6vw, 80px) 0; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .22em; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+    .eyebrow:before { content: ''; width: 33px; height: 1px; background: var(--gold); }
+    h1 { font: 400 clamp(48px, 5.3vw, 80px)/.98 Georgia, serif; letter-spacing: -.04em; margin: 24px 0; }
+    h1 em { color: var(--gold); font-weight: 400; }
+    .intro { max-width: 480px; color: #bec9cd; font-size: 16px; line-height: 1.8; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0; }
+    .meta span { border: 1px solid #dcb77744; padding: 8px 11px; color: #dec89f; font-size: 11px; letter-spacing: .08em; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d8b478; padding: 13px 18px; color: #0c151b; background: #d8b478; border-radius: 2px; font: 700 12px system-ui, sans-serif; letter-spacing: .04em; text-decoration: none; cursor: pointer; }
+    .button.secondary { color: #ead7b3; background: transparent; }
+    .button:hover { filter: brightness(1.12); }
+    .detail { color: #9daab3; font-size: 12px; line-height: 1.65; margin-top: 24px; max-width: 470px; }
+    .stage { min-width: 0; }
+    .frame { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid #d9b8793b; background: radial-gradient(ellipse at 50% 36%, #314b54 0%, #172833 50%, #0c1721 100%); }
+    .frame:before, .frame:after { pointer-events: none; position: absolute; z-index: 1; color: #e1bf80a8; font: 11px/1.4 system-ui; letter-spacing: .12em; }
+    .frame:before { content: 'FORMA / 01'; left: 20px; top: 20px; }
+    .frame:after { content: '✦'; right: 20px; top: 16px; font-size: 18px; }
+    #viewer, #viewer canvas { width: 100%; height: 100%; display: block; }
+    #viewer { position: absolute; inset: 0; }
+    #viewer img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    #viewer canvas { touch-action: none; }
+    .caption { display: flex; justify-content: space-between; gap: 20px; margin-top: 14px; color: #acb6b6; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+    .status { margin: 10px 0 0; color: #cfc0a5; font-size: 12px; min-height: 1.2em; }
+    .notes { border-top: 1px solid #ffffff21; display: grid; grid-template-columns: repeat(3,1fr); gap: 30px; padding: 30px 0 70px; }
+    .notes h2 { font: 400 20px Georgia,serif; margin: 0 0 10px; color: #e3c28a; }
+    .notes p { color: #9daab3; font-size: 13px; line-height: 1.7; margin: 0; }
+    @media (max-width: 780px) { .shell { width: min(100% - 32px, 600px); } nav { min-height: 68px; } .layout { grid-template-columns: 1fr; padding: 28px 0 40px; gap: 34px; } .stage { order: -1; } h1 { margin: 20px 0; } .notes { grid-template-columns: 1fr; gap: 22px; } }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"../games/candy-kingdom-coaster/vendor/three/three.module.js"}}
+  </script>
+</head>
+<body>
+<div class="shell">
+  <nav><a href="../index.html">← На главную</a><span class="brand">Forma · эксперимент 01</span></nav>
+  <main class="layout">
+    <section>
+      <div class="eyebrow">Небольшой мир в металле</div>
+      <h1>Небесная<br><em>механика.</em></h1>
+      <p class="intro">Настольная армиллярная сфера: латунные орбиты, далёкая планета и часовой механизм. Создана описанием на Forma-Pipe, а не вручную в редакторе.</p>
+      <div class="meta"><span>39 ДЕТАЛЕЙ</span><span>FORMA → GLB</span><span>3D В БРАУЗЕРЕ</span></div>
+      <div class="buttons">
+        <button class="button" id="toggle" type="button" disabled>Загрузка модели…</button>
+        <a class="button secondary" href="model.glb" download>Скачать GLB ↓</a>
+      </div>
+      <p class="detail">Анимация — художественная иллюстрация, а не расчёт орбит или работающий механизм. Объекты модели пересекаются; это не готовая к печати сборка.</p>
+    </section>
+    <section class="stage" aria-label="Интерактивная 3D-модель">
+      <div class="frame"><div id="viewer"><img src="preview.png" alt="Рендер армиллярной сферы из латуни с синей планетой"></div></div>
+      <div class="caption"><span>Вращайте мышью или пальцем</span><span>Масштаб · прокрутка</span></div>
+      <p id="status" class="status" role="status">Загружаем интерактивную модель…</p>
+    </section>
+  </main>
+  <section class="notes" aria-label="О модели">
+    <div><h2>Геометрия, не картинка</h2><p>Шестерни, кольца и сферы экспортированы из Forma в GLB. Можно изучить их в 3D и скачать.</p></div>
+    <div><h2>Размеры в коде</h2><p>Радиусы, высоты и материалы заданы в <a href="../orrery.forma">исходнике Forma-Pipe</a>. Его можно изменить и пересобрать модель.</p></div>
+    <div><h2>Честная проверка</h2><p>Все детали по отдельности прошли строгую проверку Forma. Это декоративная сцена, не инженерный проект. <a href="views.png">Четыре вида →</a></p></div>
+  </section>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/controls/OrbitControls.js';
+import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+
+const viewer = document.querySelector('#viewer');
+const status = document.querySelector('#status');
+const toggle = document.querySelector('#toggle');
+let running = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+try {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.4;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 1, .01, 50);
+  camera.position.set(1.28, 1.08, 1.55);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, .43, 0);
+  controls.enableDamping = true;
+  controls.minDistance = .8;
+  controls.maxDistance = 4;
+  controls.maxPolarAngle = Math.PI * .49;
+  controls.update();
+  scene.add(new THREE.HemisphereLight(0xd7edff, 0x4c3b24, 2.3));
+  const key = new THREE.DirectionalLight(0xffe2ae, 3.3);
+  key.position.set(1.4, 2, 2); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x86d7e8, 2);
+  rim.position.set(-2, 1, -1.5); scene.add(rim);
+  function resize() {
+    const w = viewer.clientWidth, h = viewer.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  new GLTFLoader().load('model.glb', ({ scene: model }) => {
+    scene.add(model);
+    // Forma's GLB exports vertices in world coordinates. Reparent about actual pivot points.
+    function pivot(names, center) {
+      const group = new THREE.Group();
+      group.position.copy(center);
+      model.add(group);
+      for (const name of names) {
+        const part = model.getObjectByName(name);
+        if (!part) continue;
+        group.add(part);
+        part.position.sub(center);
+      }
+      return group;
+    }
+    const center = new THREE.Vector3(0, .55, 0);
+    const globe = pivot(['planet','planet_equator','planet_meridian1','planet_meridian2','planet_lat_n','planet_lat_s'], center);
+    const orbit = pivot(['orbit_inner','moon','moon_ring'], center);
+    const outer = pivot(['orbit_outer'], center);
+    const gearL = pivot(['gear_l'], new THREE.Vector3(-.16, .117, .13));
+    const gearR = pivot(['gear_r'], new THREE.Vector3(-.07, .117, .17));
+    viewer.replaceChildren(renderer.domElement);
+    toggle.disabled = false;
+    const setButton = () => { toggle.textContent = running ? 'Пауза ❚❚' : 'Запустить движение ▶'; };
+    setButton();
+    toggle.addEventListener('click', () => { running = !running; setButton(); });
+    status.textContent = 'Модель загружена · движение декоративное';
+    const clock = new THREE.Clock();
+    function frame() {
+      requestAnimationFrame(frame);
+      const dt = Math.min(clock.getDelta(), .05);
+      if (running) {
+        globe.rotation.y += dt * .12;
+        orbit.rotation.y += dt * .24;
+        outer.rotation.y -= dt * .09;
+        gearL.rotation.y += dt * .45;
+        gearR.rotation.y -= dt * .63;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    frame();
+  }, undefined, () => { status.textContent = 'Не удалось загрузить 3D-модель. Показан статический рендер.'; toggle.textContent = '3D недоступно'; });
+} catch (error) {
+  status.textContent = 'WebGL недоступен. Показан статический рендер.';
+  toggle.textContent = '3D недоступно';
+  console.error(error);
+}
+</script>
+</body>
+</html>
