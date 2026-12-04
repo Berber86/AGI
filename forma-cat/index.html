@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Котик 3D — Forma</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Trebuchet MS', 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
+      background:
+        radial-gradient(1100px 500px at 85% -10%, rgba(255, 143, 198, 0.35), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(124, 58, 237, 0.28), transparent 60%),
+        linear-gradient(160deg, #2b1042 0%, #46165e 48%, #7a2a6d 100%);
+      color: #fdf3ff;
+      padding: clamp(18px, 4vw, 48px);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .back { color: #ffd166; text-decoration: none; font-weight: 700; }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(28px, 6vw, 52px);
+      background: linear-gradient(92deg, #ffd166, #ff8fc6 55%, #8fd8ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { margin: 0 0 24px; opacity: 0.85; font-size: clamp(14px, 2.6vw, 19px); line-height: 1.5; }
+    .viewer {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      margin-bottom: 22px;
+    }
+    model-viewer {
+      width: 100%;
+      height: min(62vh, 560px);
+      background: radial-gradient(600px 300px at 50% 30%, rgba(255,209,102,0.12), transparent 70%), #3b1a52;
+      --poster-color: transparent;
+    }
+    .viewer-note { padding: 12px 18px; font-size: 14px; opacity: 0.85; }
+    .gallery {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      margin-bottom: 22px;
+    }
+    .gallery figure {
+      margin: 0;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .gallery img { width: 100%; display: block; aspect-ratio: 1 / 1; object-fit: cover; background: #eef2f7; }
+    .gallery figcaption { padding: 10px 14px; font-size: 14px; opacity: 0.9; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
+    .tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 209, 102, 0.18);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: #ffd166;
+    }
+    .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; font-size: 15px; font-weight: 900; color: #fff; text-decoration: none;
+      background: linear-gradient(180deg, #ff6aa8, #e8358c);
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #b41e6c;
+    }
+    .btn.secondary {
+      background: rgba(255,255,255,0.12);
+      box-shadow: none;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .btn:active { transform: translateY(2px); }
+    .howto {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 18px 20px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .howto code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 6px; }
+    footer { margin-top: 28px; opacity: 0.65; font-size: 13px; }
+    footer a { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← На стартовую</a>
+    <h1>Котик 3D 🐱</h1>
+    <p class="sub">Милый рыжий котик, смоделированный ИИ-агентом в <b>Forma</b> — лёгком 3D-движке для агентов (замена headless Blender). Покрутите модель мышкой или пальцем, скачайте файл для Blender / 3D-печати.</p>
+
+    <div class="viewer">
+      <model-viewer
+        src="./cat.glb"
+        alt="Рыжий 3D-котик с красным ошейником и колокольчиком"
+        auto-rotate
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="0.6"
+        exposure="1.05">
+      </model-viewer>
+      <div class="viewer-note">Интерактивный просмотр: вращение — мышью/пальцем, масштаб — колесом или щипком. Если модель не загрузилась, смотрите картинки ниже.</div>
+    </div>
+
+    <div class="tags">
+      <span class="tag">Forma · Forma-Pipe</span>
+      <span class="tag">3D · GLB</span>
+      <span class="tag">35 частей · WT=ok</span>
+      <span class="tag">STL · 3MF для печати</span>
+    </div>
+
+    <div class="gallery">
+      <figure>
+        <img src="./cat.png" alt="Котик — вид спереди, сбоку, сверху и в изометрии">
+        <figcaption>4 вида — рендер Forma без GPU</figcaption>
+      </figure>
+      <figure>
+        <img src="./cat_front.png" alt="Котик — вид спереди: мордочка, усы, ошейник с колокольчиком">
+        <figcaption>Спереди: мордочка, усы, ошейник</figcaption>
+      </figure>
+      <figure>
+        <img src="./cat_iso.png" alt="Котик — изометрический вид">
+        <figcaption>Изометрия</figcaption>
+      </figure>
+    </div>
+
+    <div class="downloads">
+      <a class="btn" href="./cat.glb" download>⬇ cat.glb (3D)</a>
+      <a class="btn secondary" href="./cat.stl" download>⬇ cat.stl</a>
+      <a class="btn secondary" href="./cat.3mf" download>⬇ cat.3mf</a>
+      <a class="btn secondary" href="./cat.obj" download>⬇ cat.obj</a>
+      <a class="btn secondary" href="./cat.svg" download>⬇ cat.svg (чертёж)</a>
+      <a class="btn secondary" href="./cat.forma" download>⬇ cat.forma (исходник)</a>
+    </div>
+
+    <div class="howto">
+      <b>Как пересобрать:</b><br>
+      <code>cd forma-cat &amp;&amp; npm run build</code><br>
+      Это запустит <code>forma-3d eval --strict --scene --out cat.glb --render cat.png --draw cat.svg cat.forma</code>.
+      Подробнее — в <a href="./README.md" style="color:#ffd166">README котика</a>.
+    </div>
+
+    <footer>
+      Сделано Forma 0.4.5 (WASM) · <a href="https://github.com/wrong-nebula/forma">github.com/wrong-nebula/forma</a>
+    </footer>
+  </div>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</body>
+</html>

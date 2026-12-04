@@ -1,0 +1,16 @@
+{
+  "name": "forma-cat",
+  "version": "1.0.0",
+  "description": "Cute orange cat modeled with Forma (wrong-nebula/forma) — Forma-Pipe script, GLB/PNG/SVG/STL/OBJ/3MF exports",
+  "scripts": {
+    "build": "forma-3d eval --strict --scene --out cat.glb --render cat.png --draw cat.svg cat.forma",
+    "render-front": "forma-3d eval --strict --scene --out cat.glb --render cat_front.png --view front cat.forma",
+    "render-iso": "forma-3d eval --strict --scene --out cat.glb --render cat_iso.png --view iso cat.forma",
+    "spec": "forma-3d spec"
+  },
+  "keywords": ["forma", "3d", "cat", "glb"],
+  "license": "ISC",
+  "dependencies": {
+    "forma-3d": "^0.4.5"
+  }
+}
