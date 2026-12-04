@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Ракета FORMA-1 🚀 — Forma</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      background: radial-gradient(1000px 520px at 85% -10%, rgba(255,143,198,.32), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(124,58,237,.28), transparent 60%),
+        linear-gradient(160deg, #2b1042 0%, #46165e 48%, #7a2a6d 100%);
+      color: #fdf3ff; padding: clamp(18px, 4vw, 48px);
+    }
+    .wrap { max-width: 840px; margin: 0 auto; }
+    .back { color: #ffd166; text-decoration: none; font-weight: 700; }
+    h1 { margin: 14px 0 8px; font-size: clamp(26px, 5.5vw, 48px);
+      background: linear-gradient(92deg, #ffd166, #ff8fc6 55%, #8fd8ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sub { opacity: .88; line-height: 1.55; }
+    .viewer { margin-top: 22px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); background: #eef2f7; }
+    .viewer img { width: 100%; display: block; }
+    .thumbs { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .thumbs img { width: 150px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); cursor: pointer; }
+    .panel { margin-top: 22px; padding: 18px 20px; border-radius: 20px; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16); line-height: 1.6; font-size: 15px; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; font-size: 16px;
+      font-weight: 900; color: #fff; text-decoration: none; border-radius: 16px;
+      background: linear-gradient(180deg, #ff6aa8, #e8358c); box-shadow: 0 6px 0 #b41e6c; }
+    .btn.secondary { background: rgba(255,255,255,.12); box-shadow: none; border: 1px solid rgba(255,255,255,.25); }
+    .btn:active { transform: translateY(3px); }
+    code { color: #8fd8ff; }
+    footer { margin-top: 26px; opacity: .65; font-size: 13px; }
+    footer a { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← На стартовую</a>
+    <a class="back" style="float:right" href="../forma-playground/index.html">🎛 Playground →</a>
+    <h1>Ракета FORMA-1 🚀</h1>
+    <p class="sub">Сложная механика на Forma-Pipe: токарный корпус (<code>revolve</code>), инволютивная шестерня (<code>gear</code>), спиральные болты (<code>thread</code>), 3D-надпись (<code>text3d</code>), медная труба (<code>tube</code>) и металлические материалы. 23 части, все <code>WT=ok NM=0 B=0</code>.</p>
+
+    <div class="viewer"><img id="main" src="rocket.png" alt="Ракета FORMA-1 — виды спереди, сбоку, сверху и изометрия"></div>
+    <div class="thumbs">
+      <img src="rocket.png" alt="4 вида" onclick="document.getElementById('main').src=this.src">
+      <img src="rocket_front.png" alt="Спереди" onclick="document.getElementById('main').src=this.src">
+      <img src="rocket_iso.png" alt="Изометрия" onclick="document.getElementById('main').src=this.src">
+      <img src="rocket.svg" alt="Чертёж" onclick="document.getElementById('main').src=this.src">
+    </div>
+
+    <div class="panel">
+      <b>Что внутри:</b>
+      корпус вращения сечений 48, 4 треугольных стабилизатора, 2 иллюминатора с золотыми рамами,
+      красное/золотое кольца, 4 резьбовых болта, шестерня-значок, медная трубка и сопло. Материалы:
+      сталь, золото (metallic), медь, латунь, стекло.
+      <br><br>
+      Хотите изменить ракету? <a href="../forma-playground/index.html" style="color:#ffd166">Откройте playground</a>:
+      радиус, высота, стабилизаторы и зубья шестерни меняются ползунками прямо в браузере.
+    </div>
+
+    <div class="downloads">
+      <a class="btn" href="rocket.glb" download>⬇ GLB</a>
+      <a class="btn secondary" href="rocket.stl" download>⬇ STL</a>
+      <a class="btn secondary" href="rocket.3mf" download>⬇ 3MF</a>
+      <a class="btn secondary" href="rocket.svg" download>⬇ SVG-чертёж</a>
+      <a class="btn secondary" href="rocket.forma">📄 rocket.forma</a>
+    </div>
+
+    <footer>
+      Сделано ИИ-агентом в <a href="https://github.com/wrong-nebula/forma">Forma</a> 0.4.5.
+      Пересборка: <code>npx -y forma-3d eval --strict --scene --out rocket.glb --render rocket.png rocket.forma</code>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Forma Playground — 3D в браузере за миллисекунды</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Trebuchet MS', 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
+      background:
+        radial-gradient(1100px 500px at 85% -10%, rgba(255, 143, 198, 0.35), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(124, 58, 237, 0.28), transparent 60%),
+        linear-gradient(160deg, #2b1042 0%, #46165e 48%, #7a2a6d 100%);
+      color: #fdf3ff;
+      padding: clamp(18px, 4vw, 48px);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .back { color: #ffd166; text-decoration: none; font-weight: 700; }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(26px, 5.5vw, 48px);
+      background: linear-gradient(92deg, #ffd166, #ff8fc6 55%, #8fd8ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .sub { margin: 0 0 22px; opacity: 0.88; font-size: clamp(14px, 2.4vw, 18px); line-height: 1.55; }
+    .layout { display: grid; gap: 18px; grid-template-columns: 340px 1fr; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 18px 20px;
+      backdrop-filter: blur(8px);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 20px; color: #ffe3f1; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      flex: 1; padding: 11px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+    }
+    .tab.active { background: linear-gradient(180deg, #ff6aa8, #e8358c); border-color: transparent; }
+    .ctl { margin-bottom: 16px; }
+    .ctl label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .ctl output { color: #ffd166; font-variant-numeric: tabular-nums; }
+    .ctl input[type="range"] { width: 100%; accent-color: #ff6aa8; height: 28px; }
+    .views { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .vbtn {
+      padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .vbtn.active { background: #ffd166; color: #2b1042; border-color: transparent; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px; font-size: 15px; font-weight: 900; color: #fff; text-decoration: none;
+      background: linear-gradient(180deg, #ff6aa8, #e8358c); border: none; border-radius: 14px;
+      box-shadow: 0 5px 0 #b41e6c; cursor: pointer; width: 100%; margin-top: 8px;
+    }
+    .btn.secondary { background: rgba(255,255,255,0.12); box-shadow: none; border: 1px solid rgba(255,255,255,0.25); }
+    .btn:active { transform: translateY(2px); }
+    .stage { background: #eef2f7; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); }
+    .stage img { width: 100%; display: block; aspect-ratio: 1 / 1; object-fit: contain; background: #eef2f7; }
+    .stats {
+      margin-top: 14px; font-size: 14px; line-height: 1.6;
+      background: rgba(0,0,0,0.28); border-radius: 14px; padding: 12px 16px;
+      font-variant-numeric: tabular-nums; white-space: pre-wrap; word-break: break-word;
+    }
+    .stats b { color: #ffd166; }
+    pre.code {
+      margin: 14px 0 0; max-height: 320px; overflow: auto;
+      background: rgba(0,0,0,0.35); border-radius: 14px; padding: 14px 16px;
+      font-size: 12px; line-height: 1.45; color: #d8f3ff;
+    }
+    .status { font-size: 14px; opacity: 0.9; margin-top: 10px; }
+    footer { margin-top: 24px; opacity: 0.65; font-size: 13px; line-height: 1.5; }
+    footer a { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← На стартовую</a>
+    <h1>Forma Playground 🚀🐱</h1>
+    <p class="sub">Настоящий 3D-движок <b>Forma</b> (pure-Rust, ~1.1 MB WASM) работает <b>прямо в этом браузере</b> — без сервера и без GPU. Двигайте ползунки: модель перестраивается и рендерится за миллисекунды, а кнопка скачивает готовый GLB.</p>
+
+    <div class="layout">
+      <div class="panel">
+        <h2>Модель</h2>
+        <div class="tabs">
+          <button class="tab active" id="tab-cat" type="button">🐱 Котик</button>
+          <button class="tab" id="tab-rocket" type="button">🚀 Ракета</button>
+        </div>
+        <div id="controls"></div>
+        <div class="views" id="views">
+          <button class="vbtn active" data-view="quad" type="button">4 вида</button>
+          <button class="vbtn" data-view="front" type="button">Спереди</button>
+          <button class="vbtn" data-view="iso" type="button">Изометрия</button>
+          <button class="vbtn" data-view="top" type="button">Сверху</button>
+        </div>
+        <button class="btn" id="dl-glb" type="button">⬇ Скачать GLB</button>
+        <button class="btn secondary" id="dl-png" type="button">⬇ Скачать PNG</button>
+        <button class="btn secondary" id="copy-code" type="button">📋 Копировать Forma-Pipe код</button>
+        <div class="status" id="status">Загрузка WASM-движка…</div>
+      </div>
+
+      <div>
+        <div class="stage"><img id="render" alt="Рендер модели из Forma WASM"></div>
+        <div class="stats" id="stats">—</div>
+        <pre class="code" id="code"></pre>
+      </div>
+    </div>
+
+    <footer>
+      Движок: <code>forma.wasm</code> (~1.1 MB) + <code>forma-edge.mjs</code> (zero-dependency, pure Web-standard) из пакета <code>forma-3d</code>.
+      Исходники моделей: <a href="../forma-cat/cat.forma">cat.forma</a> · <a href="../forma-rocket/rocket.forma">rocket.forma</a> ·
+      <a href="https://github.com/wrong-nebula/forma">github.com/wrong-nebula/forma</a>
+    </footer>
+  </div>
+
+<script type="module">
+import { loadForma } from "./forma-edge.mjs";
+
+const $ = (id) => document.getElementById(id);
+let engine = null, session = null, view = "quad", model = "cat", lastPng = null, lastGlb = null, timer = null;
+
+const MODELS = {
+  cat: {
+    title: "Котик",
+    params: [
+      { id: "earH", label: "Высота ушей", min: 5, max: 8, step: 0.1, value: 6.5 },
+      { id: "bodyR", label: "Размер тела", min: 10, max: 12, step: 0.1, value: 11 },
+      { id: "eyeR", label: "Размер глаз", min: 1.3, max: 1.9, step: 0.05, value: 1.6 },
+    ],
+    code(p) { return `units("cm")
+body = sphere(${p.bodyR}) | scale(1, 0.95, 1.15) | subsurf(levels=1) | move(0, 0, 12) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+belly = sphere(7.5) | scale(0.95, 0.55, 1.15) | subsurf(levels=1) | move(0, -6.5, 11) | mat("cream", color=(1.0, 0.95, 0.85), roughness=0.9)
+head = sphere(8.5) | subsurf(levels=1) | move(0, -5, 26) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+muzzle = sphere(4) | scale(1.25, 0.8, 0.7) | subsurf(levels=1) | move(0, -11, 23) | mat("cream", color=(1.0, 0.95, 0.85), roughness=0.9)
+nose = sphere(1.3) | scale(1.4, 0.7, 0.8) | move(0, -14.8, 24.2) | mat("pink", color=(1.0, 0.4, 0.5), roughness=0.6)
+eye_l = sphere(${p.eyeR}) | scale(0.9, 0.6, 1.25) | move(-3.2, -12.2, 27.5) | mat("black", color=(0.05, 0.05, 0.08), roughness=0.25)
+eye_r = sphere(${p.eyeR}) | scale(0.9, 0.6, 1.25) | move(3.2, -12.2, 27.5) | mat("black", color=(0.05, 0.05, 0.08), roughness=0.25)
+ear_l = cone(4.2, 0, ${p.earH}) | scale(1, 0.55, 1) | rot(0, -10, 0) | move(-5.2, -4, 33.5) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+ear_r = cone(4.2, 0, ${p.earH}) | scale(1, 0.55, 1) | rot(0, 10, 0) | move(5.2, -4, 33.5) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+inner_l = cone(2.0, 0, 3.5) | scale(1, 0.55, 1) | rot(0, -10, 0) | move(-5.2, -6.5, 33.2) | mat("pink", color=(1.0, 0.6, 0.65), roughness=0.8)
+inner_r = cone(2.0, 0, 3.5) | scale(1, 0.55, 1) | rot(0, 10, 0) | move(5.2, -6.5, 33.2) | mat("pink", color=(1.0, 0.6, 0.65), roughness=0.8)
+leg_fl = cyl(2.0, 9) | move(-4, -7, 4.5) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+leg_fr = cyl(2.0, 9) | move(4, -7, 4.5) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+paw_fl = sphere(2.6) | scale(1, 1.25, 0.75) | move(-4, -8.5, 2) | mat("cream", color=(1.0, 0.95, 0.85), roughness=0.9)
+paw_fr = sphere(2.6) | scale(1, 1.25, 0.75) | move(4, -8.5, 2) | mat("cream", color=(1.0, 0.95, 0.85), roughness=0.9)
+tail = tube([(-7, 7, 2.5), (-10, 4, 2.5), (-11, -1, 3), (-10, -5, 3.5), (-8.5, -6, 3.5)], r=1.4) | mat("orange", color=(1.0, 0.55, 0.2), roughness=0.9)
+tail_tip = sphere(1.5) | scale(1, 1.4, 0.9) | move(-8.5, -6, 3.5) | mat("cream", color=(1.0, 0.95, 0.85), roughness=0.9)
+collar = torus(7.2, 0.7) | move(0, -2, 20) | mat("red", color=(0.9, 0.2, 0.25), roughness=0.6)
+bell = sphere(1.2) | move(0, -10, 18.5) | mat("gold", color=(1.0, 0.8, 0.2), metallic=0.8, roughness=0.3)
+stripe_c = sphere(1.5) | scale(0.45, 1.8, 0.35) | move(0, -6.5, 34.2) | mat("dark", color=(0.85, 0.4, 0.1), roughness=0.9)
+whisk_l1 = cyl(0.11, 5, axis=x) | rot(0, 0, 5) | move(-7.5, -11, 24) | mat("whisker", color=(0.95, 0.95, 0.95), roughness=0.5)
+whisk_r1 = cyl(0.11, 5, axis=x) | rot(0, 0, -5) | move(7.5, -11, 24) | mat("whisker", color=(0.95, 0.95, 0.95), roughness=0.5)
+`; }
+  },
+  rocket: {
+    title: "Ракета",
+    params: [
+      { id: "R", label: "Радиус корпуса", min: 2.5, max: 4.5, step: 0.1, value: 3.5 },
+      { id: "H", label: "Высота ракеты", min: 30, max: 48, step: 1, value: 39 },
+      { id: "finH", label: "Высота стабилизаторов", min: 5, max: 10, step: 0.5, value: 7 },
+      { id: "teeth", label: "Зубья шестерни", min: 8, max: 20, step: 2, value: 12 },
+    ],
+    code(p) {
+      const R = p.R, H = p.H, finH = p.finH, finR = (finH * 0.43).toFixed(2), finX = (R + 0.5).toFixed(2);
+      const prof = `[(0, 3), (${R}, 3), (${R}, ${(H * 0.54).toFixed(1)}), (${(R * 0.91).toFixed(2)}, ${(H * 0.69).toFixed(1)}), (${(R * 0.57).toFixed(2)}, ${(H * 0.85).toFixed(1)}), (0, ${H})]`;
+      return `units("cm")
+pad = cyl(9, 1) | move(0, 0, -0.5) | mat("pad", color=(0.25, 0.25, 0.3), metallic=0.4, roughness=0.7)
+body = revolve(${prof}, segs=48) | mat("white", color=(0.92, 0.93, 0.95), metallic=0.3, roughness=0.35)
+nose_tip = sphere(1.2) | move(0, 0, ${H - 0.5}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.4)
+ring_top = torus(${R - 0.1}, 0.35) | move(0, 0, ${(H * 0.54).toFixed(1)}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.5)
+ring_bot = torus(${R + 0.1}, 0.35) | move(0, 0, 4) | mat("gold", color=(1.0, 0.8, 0.2), metallic=0.8, roughness=0.3)
+win_frame = cyl(1.5, 0.5, axis=y) | move(0, ${-R + 0.1}, ${(H * 0.62).toFixed(1)}) | mat("gold", color=(1.0, 0.8, 0.2), metallic=0.8, roughness=0.3)
+win_glass = cyl(1.2, 0.7, axis=y) | move(0, ${-R - 0.1}, ${(H * 0.62).toFixed(1)}) | mat("glass", color=(0.1, 0.3, 0.6), metallic=0.2, roughness=0.1)
+fin_r = cone(${finR}, 0, ${finH}) | scale(1, 0.15, 1) | move(${finX}, 0, ${(finH / 2).toFixed(1)}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.5)
+fin_l = cone(${finR}, 0, ${finH}) | scale(1, 0.15, 1) | move(${-finX}, 0, ${(finH / 2).toFixed(1)}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.5)
+fin_f = cone(${finR}, 0, ${finH}) | scale(0.15, 1, 1) | move(0, ${-finX}, ${(finH / 2).toFixed(1)}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.5)
+fin_b = cone(${finR}, 0, ${finH}) | scale(0.15, 1, 1) | move(0, ${finX}, ${(finH / 2).toFixed(1)}) | mat("red", color=(0.9, 0.15, 0.2), roughness=0.5)
+nozzle = cone(2.2, 1.0, 3) | move(0, 0, 1.5) | mat("darkmetal", color=(0.2, 0.2, 0.25), metallic=0.9, roughness=0.35)
+gear_badge = gear(${p.teeth}, module=0.5, h=0.8) | rot(90, 0, 0) | move(0, ${-R - 0.1}, ${(H * 0.31).toFixed(1)}) | mat("gold", color=(1.0, 0.8, 0.2), metallic=0.85, roughness=0.3)
+pipe_side = tube([(${R}, 0, 4), (${R + 0.7}, 0, 10), (${R}, 0, 18)], r=0.4) | mat("copper", color=(0.85, 0.45, 0.2), metallic=0.9, roughness=0.3)
+label = text3d("FORMA-1", height=1.0, depth=0.3) | rot(90, 0, 0) | move(0, ${-R - 0.2}, ${(H * 0.46).toFixed(1)}) | mat("navy", color=(0.1, 0.2, 0.5), roughness=0.5)
+`; }
+  },
+};
+
+function currentParams() {
+  const p = {};
+  for (const c of MODELS[model].params) p[c.id] = parseFloat(document.querySelector(`#ctl-${c.id}`).value);
+  return p;
+}
+
+function buildControls() {
+  const box = $("controls");
+  box.innerHTML = "";
+  for (const c of MODELS[model].params) {
+    const div = document.createElement("div");
+    div.className = "ctl";
+    div.innerHTML = `<label>${c.label} <output id="out-${c.id}">${c.value}</output></label>
+      <input type="range" id="ctl-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}">`;
+    box.appendChild(div);
+    div.querySelector("input").addEventListener("input", (e) => {
+      document.getElementById(`out-${c.id}`).textContent = e.target.value;
+      clearTimeout(timer); timer = setTimeout(render, 140);
+    });
+  }
+}
+
+function render() {
+  if (!session) return;
+  const code = MODELS[model].code(currentParams());
+  $("code").textContent = code;
+  try {
+    session.tx("reset");
+    const obs = session.eval(code);
+    lastPng = session.exportScenePngBytes(640, view);
+    lastGlb = session.exportSceneBytes("glb");
+    const url = URL.createObjectURL(new Blob([lastPng], { type: "image/png" }));
+    $("render").src = url;
+    const parts = obs.parts || {};
+    const names = Object.keys(parts);
+    const allWT = names.every((n) => parts[n].watertight);
+    const vol = names.reduce((s, n) => s + (parts[n].volume || 0), 0);
+    $("stats").innerHTML =
+      `eval: <b>${obs.elapsed_ms} ms</b> · частей: <b>${names.length}</b> · все watertight: <b>${allWT ? "WT=ok" : "НЕТ"}</b>\n` +
+      `суммарный объём: <b>${vol.toFixed(0)} cm³</b> · вид: <b>${view}</b>\n` +
+      `WASM-движок в браузере: <b>forma.wasm ~1.1 MB</b>, без сервера и GPU`;
+    $("status").textContent = "Готово — двигайте ползунки, модель перестроится мгновенно.";
+  } catch (err) {
+    $("stats").textContent = "Ошибка: " + err.message;
+    $("status").textContent = "Ошибка eval — попробуйте другие параметры.";
+  }
+}
+
+function download(bytes, name, type) {
+  if (!bytes) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+$("tab-cat").addEventListener("click", () => { model = "cat"; $("tab-cat").classList.add("active"); $("tab-rocket").classList.remove("active"); buildControls(); render(); });
+$("tab-rocket").addEventListener("click", () => { model = "rocket"; $("tab-rocket").classList.add("active"); $("tab-cat").classList.remove("active"); buildControls(); render(); });
+$("views").addEventListener("click", (e) => {
+  const b = e.target.closest(".vbtn"); if (!b) return;
+  view = b.dataset.view;
+  document.querySelectorAll(".vbtn").forEach((x) => x.classList.toggle("active", x === b));
+  render();
+});
+$("dl-glb").addEventListener("click", () => download(lastGlb, `${model}.glb`, "model/gltf-binary"));
+$("dl-png").addEventListener("click", () => download(lastPng, `${model}.png`, "image/png"));
+$("copy-code").addEventListener("click", async () => { await navigator.clipboard.writeText($("code").textContent); $("status").textContent = "Код скопирован в буфер обмена."; });
+
+buildControls();
+try {
+  const t0 = performance.now();
+  engine = await loadForma(fetch("./forma.wasm"));
+  session = engine.createSession();
+  $("status").textContent = `WASM загружен за ${(performance.now() - t0).toFixed(0)} мс. Строим модель…`;
+  render();
+} catch (err) {
+  $("status").textContent = "Не удалось загрузить forma.wasm: " + err.message;
+}
+</script>
+</body>
+</html>
