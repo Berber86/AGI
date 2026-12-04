@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Котик — Forma 3D</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #fafafa; color: #222; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  .sub { color: #666; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 8px; font-size: 14px; color: #555; }
+  img { width: 100%; border-radius: 8px; display: block; }
+  #viewer { width: 100%; height: 420px; border-radius: 8px; background: #eef1f5; }
+  code { background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  .files { margin-top: 16px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<h1>🐱 Котик — Forma 3D</h1>
+<div class="sub">Сделано в <b>Forma</b> (pure-Rust headless 3D для ИИ-агентов, v0.4.5 WASM) за ~110 мс. 32 детали, все watertight (WT=ok, NM=0).</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Студийный рендер (4 вида: F / R / T / ISO)</h3>
+    <img src="cat.png" alt="Котик — 4 вида">
+  </div>
+  <div class="card">
+    <h3>Интерактивный 3D (GLB, вращайте мышкой)</h3>
+    <div id="viewer"><img src="cat_iso.png" alt="Превью котика. Для интерактивного просмотра необходимо подключение к интернету и поддержка WebGL."></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>Файлы</h3>
+  <div class="files">
+    • <code>cat.forma</code> — исходник на языке Forma-Pipe (32 части)<br>
+    • <code>cat.glb</code> — 3D-модель glTF (211 KB, PBR-материалы)<br>
+    • <code>cat.png</code> — превью 4 вида (219 KB)<br>
+    • <code>cat_iso.png</code> — превью ISO 1024px (509 KB)<br>
+    • <code>cat_blueprint.svg</code> — технический чертёж (230 KB)<br>
+    • <code>.agents/skills/forma/SKILL.md</code> — скилл для ИИ-агентов
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const el = document.getElementById('viewer');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f5);
+const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.01, 100);
+camera.position.set(0.7, 0.65, 1.2);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(el.clientWidth, el.clientHeight);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.35, 0);
+controls.update();
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+dir.position.set(1, 2, 2);
+scene.add(dir);
+const grid = new THREE.GridHelper(1, 10, 0xcccccc, 0xdddddd);
+scene.add(grid);
+new GLTFLoader().load('cat.glb', (gltf) => {
+  scene.add(gltf.scene);
+  el.replaceChildren(renderer.domElement);
+  function tick() { requestAnimationFrame(tick); controls.update(); renderer.render(scene, camera); }
+  tick();
+}, undefined, () => { console.error('Не удалось загрузить cat.glb'); });
+window.addEventListener('resize', () => {
+  camera.aspect = el.clientWidth / el.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(el.clientWidth, el.clientHeight);
+});
+</script>
+</body>
+</html>

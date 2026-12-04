@@ -75,6 +75,41 @@
       box-shadow: 0 6px 0 #b41e6c, 0 14px 26px rgba(190, 30, 110, 0.35);
     }
     .play:active { transform: translateY(3px); box-shadow: 0 3px 0 #b41e6c; }
+    .cat-hero {
+      max-width: 1080px; margin: 0 auto clamp(20px, 4vw, 36px);
+      display: grid; gap: clamp(16px, 3vw, 28px);
+      grid-template-columns: 1fr;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    @media (min-width: 760px) {
+      .cat-hero { grid-template-columns: 1.1fr 1fr; }
+    }
+    .cat-hero img {
+      width: 100%; height: 100%; min-height: 260px;
+      object-fit: contain; display: block; background: #eef1f5;
+    }
+    .cat-hero .cat-body { padding: clamp(18px, 3vw, 28px); display: flex; flex-direction: column; gap: 12px; }
+    .cat-hero h2 { margin: 0; font-size: clamp(22px, 4vw, 32px); color: #ffe3f1; }
+    .cat-hero p { margin: 0; line-height: 1.5; font-size: clamp(13px, 2.3vw, 16px); opacity: 0.9; }
+    .cat-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .cat-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; font-size: clamp(14px, 2.6vw, 17px); font-weight: 900;
+      color: #fff; text-decoration: none; border-radius: 14px;
+      background: linear-gradient(180deg, #ff6aa8, #e8358c);
+      box-shadow: 0 6px 0 #b41e6c, 0 14px 26px rgba(190, 30, 110, 0.35);
+    }
+    .cat-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b41e6c; }
+    .cat-btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: none;
+    }
     footer {
       max-width: 1080px; margin: clamp(24px, 5vw, 44px) auto 0;
       opacity: 0.65; font-size: 13px; line-height: 1.5;
@@ -88,6 +123,23 @@
     <h1>Наши игры</h1>
     <p class="sub">Браузерные игры — без установки и аккаунтов. Выбирайте мир и начинайте играть. Собраны агентом Arena.ai.</p>
   </header>
+
+  <section class="cat-hero" aria-label="Котик — 3D-модель Forma">
+    <img src="./cat_iso.png" alt="Рыжий котик с красным ошейником — 3D-модель, сделанная в Forma">
+    <div class="cat-body">
+      <h2>🐱 Котик — 3D-модель Forma</h2>
+      <p>Милый рыжий котик с красным ошейником и колокольчиком, собранный ИИ-агентом в <b>Forma</b> (pure-Rust 3D-движок для ИИ, v0.4.5) за ~110 мс: 32 детали, все watertight. Покрутите модель мышкой, скачайте GLB для Blender или посмотрите чертёж.</p>
+      <div class="tags">
+        <span class="tag">Forma · Rust + WASM</span>
+        <span class="tag">32 детали · WT=ok</span>
+        <span class="tag">GLB · PNG · SVG</span>
+      </div>
+      <div class="cat-actions">
+        <a class="cat-btn" href="./cat_viewer.html">▶ Смотреть 3D</a>
+        <a class="cat-btn cat-btn-secondary" href="./cat.glb" download>⬇ Скачать GLB</a>
+      </div>
+    </div>
+  </section>
 
   <main class="grid" id="games">
     <article class="card" data-game="remote-hub">

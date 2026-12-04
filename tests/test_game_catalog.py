@@ -19,6 +19,17 @@ class Tags(HTMLParser):
 
 
 class GameCatalogTests(unittest.TestCase):
+    def test_cat_preview_and_model_are_published(self):
+        tags = Tags((ROOT / 'index.html').read_text()).tags
+        images = [a for t, a in tags if t == 'img' and a.get('src') == './cat_iso.png']
+        self.assertEqual(len(images), 1)
+        self.assertTrue(images[0].get('alt'))
+        links = [a.get('href') for t, a in tags if t == 'a']
+        for path in ('./cat_iso.png', './cat_viewer.html', './cat.glb', './cat.png', './cat.forma'):
+            self.assertTrue((ROOT / path).is_file(), path)
+        self.assertIn('./cat_viewer.html', links)
+        self.assertIn('./cat.glb', links)
+
     def test_white_night_card_links_to_published_game(self):
         tags = Tags((ROOT / 'index.html').read_text()).tags
         links = [a['href'] for t, a in tags if t == 'a' and a.get('href') == './games/white-night/play/index.html']
